@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>YENAVI Broker Assistant</title>
+<style>
+:root{--bg:#0f172a;--card:#111827;--line:#334155;--text:#fff;--muted:#94a3b8;--green:#16a34a;--blue:#2563eb;--red:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:720px;margin:auto;padding:16px 14px 90px}
+h1{font-size:22px;margin:4px 0 2px}.muted,small{color:var(--muted)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+button{border:0;border-radius:12px;padding:12px;color:#fff;background:#1e293b;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.hide{display:none}
+.phrase{padding:10px 0;border-bottom:1px solid #263244}.phrase:last-child{border-bottom:0}
+.en{font-size:17px;font-weight:800}.es{font-size:13px;color:#cbd5e1;margin-top:4px}
+label{display:block;color:#cbd5e1;font-size:12px;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#0b1220;color:#fff;font-size:16px}
+textarea{min-height:96px}
+.btn{width:100%;margin-top:10px}.green{background:var(--green)}.blue{background:var(--blue)}.red{background:var(--red)}
+.livebox{background:#020617;border:1px solid #334155;border-radius:14px;padding:12px;margin-top:10px}
+.live-title{font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em}.live-text{font-size:20px;font-weight:750;margin-top:7px;min-height:27px}
+.warning{padding:10px;border-radius:12px;background:#3b2710;color:#fde68a;font-size:13px;margin-top:10px}
+.kpi{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #263244}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:rgba(15,23,42,.97);border-top:1px solid #334155;padding:9px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>YENAVI Broker Assistant</h1>
+<small>Premium Logistics & OTR negotiation support</small>
+<nav>
+<button onclick="tab('call')">📞 Call</button>
+<button onclick="tab('translator')" style="background:#0f766e">🎙 Translator</button>
+<button onclick="tab('calc')">🧮 Calc</button>
+<button onclick="tab('neg')">💵 Negotiate</button>
+<button onclick="tab('vocab')">📚 Vocab</button>
+</nav>
+
+<section id="call" class="card">
+<h2>Broker call</h2>
+<div class="phrase"><div class="en">Hi, this is Leo with Yenavi Freight.</div><div class="es">Hola, habla Leo de Yenavi Freight.</div></div>
+<div class="phrase"><div class="en">I may have a truck available. Can you give me the details?</div><div class="es">Puede que tenga un camión disponible. Dame los detalles.</div></div>
+<div class="phrase"><div class="en">What’s the commodity?</div><div class="es">¿Qué producto es?</div></div>
+<div class="phrase"><div class="en">How many pallets?</div><div class="es">¿Cuántas paletas?</div></div>
+<div class="phrase"><div class="en">What’s the total weight?</div><div class="es">¿Cuál es el peso total?</div></div>
+<div class="phrase"><div class="en">What are the pickup and delivery times?</div><div class="es">¿Cuáles son los horarios?</div></div>
+<div class="phrase"><div class="en">Is it dock-to-dock?</div><div class="es">¿Es de muelle a muelle?</div></div>
+<div class="phrase"><div class="en">Is a liftgate required?</div><div class="es">¿Requiere liftgate?</div></div>
+<div class="phrase"><div class="en">How many stops?</div><div class="es">¿Cuántas paradas?</div></div>
+<div class="phrase"><div class="en">What do you have on the rate?</div><div class="es">¿Cuánto tienes para esta carga?</div></div>
+<div class="phrase"><div class="en">Do you have any room on the rate?</div><div class="es">¿Tienes margen para subir el rate?</div></div>
+<div class="phrase"><div class="en">Meet me at $____ and I’ll get it covered.</div><div class="es">Lleguemos a $____ y te cubro la carga.</div></div>
+</section>
+
+<section id="translator" class="card hide">
+<h2>🎙 Call Translator</h2>
+<div class="warning">Safari no puede capturar el audio interno de una llamada normal. Usa speakerphone y el micrófono de la app.</div>
+<label>Escuchar idioma</label>
+<select id="listenLang"><option value="en-US">Broker speaking English</option><option value="es-US">Yo hablando español</option></select>
+<button id="listenBtn" class="btn green" onclick="toggleListening()">🎙 TAP TO LISTEN</button>
+<div class="livebox"><div class="live-title">Transcripción</div><div id="heard" class="live-text">—</div></div>
+<div class="livebox"><div class="live-title">Interpretación</div><div id="translated" class="live-text">—</div></div>
+<div class="livebox"><div class="live-title">Suggested response</div><div id="suggested" class="live-text">—</div></div>
+<button class="btn blue" onclick="speakSuggested()">🔊 Play response</button>
+<label>Escribir manualmente</label>
+<textarea id="manualText" placeholder="I only have 1800 in it"></textarea>
+<button class="btn" onclick="manualTranslate()">Interpret</button>
+</section>
+
+<section id="calc" class="card hide">
+<h2>Load calculator</h2>
+<label>Rate ($)</label><input id="rate" type="number" placeholder="2300">
+<label>Loaded miles</label><input id="loaded" type="number" placeholder="900">
+<label>Deadhead miles</label><input id="dh" type="number" placeholder="120">
+<label>Fuel ($)</label><input id="fuel" type="number" placeholder="600">
+<label>Driver %</label><input id="driver" type="number" value="25">
+<label>Factoring %</label><input id="fact" type="number" value="3.99">
+<label>Other costs ($)</label><input id="other" type="number" value="0">
+<label>Desired profit ($)</label><input id="goal" type="number" value="500">
+<button class="btn blue" onclick="calc()">CALCULATE</button>
+<div id="out" style="margin-top:12px"></div>
+</section>
+
+<section id="neg" class="card hide">
+<h2>Negotiation</h2>
+<select id="sc" onchange="scenario()">
+<option value="low">I only have $1,800 in it.</option>
+<option value="best">What's your best rate?</option>
+<option value="cheap">Another carrier will do it cheaper.</option>
+<option value="asap">I need pickup ASAP.</option>
+<option value="white">White glove delivery.</option>
+<option value="callback">Broker calls back.</option>
+</select>
+<div id="negout"></div>
+</section>
+
+<section id="vocab" class="card hide">
+<h2>Vocabulary</h2>
+<input id="q" placeholder="Search..." oninput="vocab()">
+<div id="vout"></div>
+</section>
+</div>
+
+<div class="bottom">
+<button onclick="tab('call')">📞 Call</button>
+<button onclick="tab('translator')">🎙 Translate</button>
+<button onclick="tab('calc')">🧮 Calc</button>
+<button onclick="tab('neg')">💵 Rate</button>
+</div>
+
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+function tab(id){['call','translator','calc','neg','vocab'].forEach(x=>document.getElementById(x).classList.add('hide'));document.getElementById(id).classList.remove('hide');window.scrollTo(0,0)}
+function money(n){return '$'+Number(n||0).toFixed(2)}
+function calc(){let r=+rate.value||0,l=+loaded.value||0,d=+dh.value||0,f=+fuel.value||0,dp=+driver.value||0,fp=+fact.value||0,o=+other.value||0,g=+goal.value||0;let miles=l+d,rpm=miles?r/miles:0,drv=r*dp/100,fac=r*fp/100,profit=r-f-drv-fac-o,denom=1-(dp+fp)/100;let floor=denom>0?(f+o+g)/denom:0,target=floor*1.08,ask=floor*1.15;out.innerHTML=`<div class="kpi"><span>All-in RPM</span><b>${money(rpm)}/mi</b></div><div class="kpi"><span>Estimated profit</span><b>${money(profit)}</b></div><div class="kpi"><span>FLOOR</span><b>${money(floor)}</b></div><div class="kpi"><span>TARGET</span><b>${money(target)}</b></div><div class="kpi"><span>ASK</span><b>${money(ask)}</b></div>`}
+const S={low:["$1,800 is a little low for that run. Do you have any room on the rate?","I'd need to be closer to $____.","Meet me at $____ and I'll get it covered."],best:["What's the best you can do?","If you give me your best number, I'll see if I can make it work."],cheap:["I understand. If they can cover it for that, no problem.","If anything changes, give me a call."],asap:["How soon do you need the truck there?","I can get the driver moving right away, but I need some help on the rate."],white:["What exactly is required for the white-glove service?","Is a two-man team required?","Do we need a liftgate and pallet jack?"],callback:["I may still have it available. What's going on?","What can you do on the rate now?"]};
+function scenario(){negout.innerHTML=S[sc.value].map(x=>`<div class="phrase"><div class="en">${x}</div></div>`).join('')}
+const V=[["Commodity","Producto o mercancía."],["Pallets","Paletas/tarimas."],["Weight","Peso total."],["Straight Truck","Box truck de 26 ft."],["Liftgate","Plataforma elevadora."],["Pallet Jack","Patín para paletas."],["Rate","Precio total."],["Deadhead","Millas vacías."],["Room on the rate","Margen para subir el precio."],["Detention","Pago por espera."],["Layover","Pago por quedar detenido."],["White Glove","Servicio premium / inside delivery."]];
+function vocab(){let t=(q.value||'').toLowerCase();vout.innerHTML=V.filter(x=>(x[0]+' '+x[1]).toLowerCase().includes(t)).map(x=>`<div class="phrase"><div class="en">${x[0]}</div><div class="es">${x[1]}</div></div>`).join('')}
+const rules=[[/best rate/i,"¿Cuál es tu mejor rate?","What's the best you can do?"],[/only have|in it/i,"Está diciendo cuánto dinero tiene en la carga.","Do you have any room on the rate?"],[/another carrier|cheaper/i,"Dice que otro carrier lo hace más barato.","If anything changes, give me a call."],[/asap|urgent|right away/i,"Necesita pickup urgente.","How soon do you need the truck there?"],[/white[\s-]?glove/i,"Es white glove. Confirma el servicio requerido.","What exactly is required for the white-glove service?"],[/detention/i,"Está hablando de detention.","What's your detention policy and when does detention start?"],[/layover/i,"Está hablando de layover.","Is there any layover pay?"],[/commodity/i,"Está hablando del producto.","What's the commodity?"],[/pallet/i,"Está hablando de paletas.","How many pallets?"],[/weight|pounds|lbs/i,"Está hablando del peso.","What's the total weight?"],[/rate/i,"Está hablando del precio.","What do you have on the rate?"]];
+let recognition=null,listening=false,currentSuggestion="";
+function interpret(t){heard.textContent=t||"—";let es="No identifiqué una frase OTR conocida.",s="";for(const r of rules){if(r[0].test(t)){es=r[1];s=r[2];break}}translated.textContent=es;suggested.textContent=s||"—";currentSuggestion=s}
+function manualTranslate(){interpret(manualText.value.trim())}
+function toggleListening(){if(listening){recognition.stop();return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("Speech recognition is not available in this browser. Type the broker's phrase manually.");return}recognition=new SR();recognition.lang=listenLang.value;recognition.interimResults=true;recognition.continuous=false;recognition.onstart=()=>{listening=true;listenBtn.textContent="⏹ STOP";listenBtn.className="btn red"};recognition.onresult=e=>{let t="";for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript+" ";interpret(t.trim())};recognition.onend=()=>{listening=false;listenBtn.textContent="🎙 TAP TO LISTEN";listenBtn.className="btn green"};recognition.start()}
+function speakSuggested(){if(!currentSuggestion)return;let u=new SpeechSynthesisUtterance(currentSuggestion);u.lang="en-US";u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}
+scenario();vocab();
+</script>
+</body>
+</html>
